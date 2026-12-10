@@ -1,0 +1,26 @@
+name: Research scan (opt-in)
+on:
+  workflow_dispatch:
+  # To run automatically, enable the schedule below in GitHub and review
+  # data-source terms and GitHub Actions usage limits first.
+  # schedule:
+  #   - cron: '30 23 * * 1-5'
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m riise.engine --per-sector 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riise-scan-db
+          path: riise.sqlite3
+          if-no-files-found: ignore
+          retention-days: 7
